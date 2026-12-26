@@ -154,25 +154,19 @@ cam.position.set(2.6,1.6,3.6);cam.lookAt(0,.75,0);gym(scene);
 const{body,hip,spine,arms,legs}=person(scene);
 const front=chair(scene,.45),back=chair(scene,-.62),wall=blk(scene,.9,1.5,.1,M(0xb45309),0,.72,-.22);
 
-// ===== المدرب في الصفحة الرئيسية =====
-{const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(32,.8,.1,50),r=new THREE.WebGLRenderer({antialias:true});r.setSize(400,500);gym(sc);
-const p=person(sc),V=(a,b,c)=>new THREE.Vector3(a,b,c).normalize(),down=V(0,-1,0);
-[[V(-.04,-.29,.09),V(.37,.08,.11)],[V(.04,-.3,.09),V(-.37,.02,.15)]].forEach(([u,f],i)=>{const[a,b]=p.arms[i];a.quaternion.setFromUnitVectors(down,u);b.quaternion.setFromUnitVectors(down,f.applyQuaternion(a.quaternion.clone().invert()))});
-p.legs.forEach((l,i)=>l[0].rotation.z=i?.07:-.07);
-c.position.set(.5,1.25,3.5);c.lookAt(0,.95,0);r.render(sc,c);
-const img=el("img",document.body,"","x-coach");img.src=r.domElement.toDataURL();img.alt="المدرب";r.dispose();
-document.querySelector("#homePage .home-content").prepend(img)}
-el("style",document.head,".x-coach{display:block;width:200px;max-width:60%;margin:0 auto 16px;border-radius:18px;border:2px solid #12b886}.x-3d{border-radius:14px}");
+// ===== صورة المدرب في الصفحة الرئيسية =====
+{const img=el("img",document.body,"","x-coach");img.src="coach.webp";img.alt="مدرب جسمي";document.querySelector("#homePage .home-content").prepend(img)}
+el("style",document.head,".x-coach{display:block;width:230px;max-width:65%;height:auto;margin:0 auto 8px;filter:drop-shadow(0 0 14px rgba(0,245,160,.35))}.x-3d{border-radius:14px}");
 const kind=n=>/Push|Shoulder Taps/.test(n)?"push":/Mountain|Plank/.test(n)?"climb":/Russian/.test(n)?"twist":/Leg Raises|Flutter|Toe/.test(n)?"legs":/Crunch|Sit-Up/.test(n)?"crunch":/Bridge/.test(n)?"bridge":/Lunge/.test(n)?"lunge":/Squat|Wall|Deadlift|Burpee/.test(n)?"squat":/Calf/.test(n)?"calf":/Jack|Lateral|Circles/.test(n)?"jack":/Raise|Fly|Box/.test(n)?"raise":"run";
-let t=0;
+let t=0,wt=1,last="";
 (function loop(){requestAnimationFrame(loop);if(!ex.classList.contains("active"))return;if(!paused)t+=.05;
-const n=name.textContent,k=kind(n),s=(Math.sin(t*1.6)+1)/2,w=Math.sin(t*3);
+const n=name.textContent;if(n!==last){last=n;wt=0}const k=kind(n),s=(Math.sin(t*1.6)+1)/2,w=Math.sin(t*3);
 front.visible=back.visible=wall.visible=false;
 [hip,spine,body,...arms.flat(),...legs.flat()].forEach(o=>o.rotation.set(0,0,0));body.position.set(0,0,0);hip.position.y=.95;
 const A=(i,x,z,e)=>{arms[i][0].rotation.set(x,0,z||0);arms[i][1].rotation.x=e||0},L=(i,h,kn,z)=>{legs[i][0].rotation.set(h,0,z||0);legs[i][1].rotation.x=kn||0};
 if(/Incline/.test(n)){front.visible=true;const a=.75+.2*s;body.rotation.x=a;body.position.set(0,0,-.6);[0,1].forEach(i=>A(i,-a+.7*s,0,-1.4*s))}
 else if(/Decline/.test(n)){back.visible=true;const a=1.46+.13*s;body.rotation.x=a;body.position.set(0,.47,-.62);[0,1].forEach(i=>A(i,-a+.7*s,0,-1.4*s))}
-else if(k=="squat"){wall.visible=/Wall/.test(n);const d=/Wall/.test(n)?1:s;hip.position.y=.95-.4*d;spine.rotation.x=(/Deadlift/.test(n)?1.3:.4)*d;[0,1].forEach(i=>{L(i,-1.3*d,1.9*d,/Sumo|Wide/.test(n)?(i?.3:-.3):0);A(i,-1.4*d)})}
+else if(k=="squat"){wall.visible=/Wall/.test(n);const d=/Wall/.test(n)?1:s;hip.position.y=.95-.4*d;spine.rotation.x=wall.visible?0:(/Deadlift/.test(n)?1.3:.4)*d;if(wall.visible)hip.position.y=.48;[0,1].forEach(i=>{L(i,wall.visible?-1.57:-1.3*d,wall.visible?1.57:1.9*d,/Sumo|Wide/.test(n)?(i?.3:-.3):0);A(i,-1.4*d)})}
 else if(k=="lunge"){hip.position.y=.95-.35*s;L(0,-1.3*s,1.4*s);L(1,.5*s,1.3*s)}
 else if(k=="push"||k=="climb"){body.rotation.x=1.35-(k=="push"?0:.1);body.position.set(0,-.02-(k=="push"?.22*s:0),-.6);hip.position.y=.95;[0,1].forEach(i=>A(i,-1.35+(k=="push"?.7*s:0),0,k=="push"?-1.4*s:0));if(k=="climb"){const c=Math.max(0,w);L(0,-1.6*c,1.6*c);const e=Math.max(0,-w);L(1,-1.6*e,1.6*e)}}
 else if(["crunch","legs","bridge","twist"].includes(k)){hip.position.y=.18;
@@ -185,5 +179,15 @@ else if(k=="jack")[0,1].forEach(i=>{const d=i?1:-1;A(i,0,d*(/Jack/.test(n)?2.8:1
 else if(k=="raise")[0,1].forEach(i=>A(i,-1.57*(/Box/.test(n)?Math.max(0,i?w:-w):s)));
 else if(k=="calf"){body.position.y=.15*s}
 else[0,1].forEach(i=>{const v=i?w:-w,c=Math.max(0,v);L(i,/Butt/.test(n)?0:-1.4*c,(/Butt/.test(n)?2.2:1.6)*c);A(i,v*.9,0,-1.4)});
-ren.render(scene,cam)})();
+const prop=front.visible?front:back.visible?back:wall.visible?wall:null;
+const eye=new THREE.Vector3(2.6,1.6,3.6),look=new THREE.Vector3(0,.75,0);
+if(prop){if(!paused)wt=Math.min(1,wt+.012);
+// الكاميرا تروح ناحية الكرسي أو الحيطة
+const f=Math.min(1,wt*1.6),z=prop.position.z;
+eye.lerp(new THREE.Vector3(3.9,1.45,back.visible?1.6:z+(wall.visible?1.6:2)),f);look.lerp(new THREE.Vector3(0,.65,back.visible?.2:z*.5),f);
+// الشخصية تمشي الأول وبعدين تعمل التمرين
+if(wt<.65){const g=wt/.65,goal=new THREE.Vector3(body.position.x,0,wall.visible?0:body.position.z),from=new THREE.Vector3(.9,0,1),d=goal.clone().sub(from),sw=Math.sin(wt*30)*.55;
+[hip,spine,body,...arms.flat(),...legs.flat()].forEach(o=>o.rotation.set(0,0,0));hip.position.y=.95;body.position.copy(from).addScaledVector(d,g);body.rotation.y=Math.atan2(d.x,d.z);
+[0,1].forEach(i=>{const v=i?sw:-sw;legs[i][0].rotation.x=v;legs[i][1].rotation.x=Math.max(0,v);arms[i][0].rotation.x=-v*.7})}}
+cam.position.copy(eye);cam.lookAt(look);ren.render(scene,cam)})();
 })();
