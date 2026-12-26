@@ -155,8 +155,12 @@ const{body,hip,spine,arms,legs}=person(scene);
 const front=chair(scene,.45),back=chair(scene,-.62),wall=blk(scene,.9,1.5,.1,M(0xb45309),0,.72,-.22);
 
 // ===== صورة المدرب في الصفحة الرئيسية =====
-{const img=el("img",document.body,"","x-coach");img.src="coach.webp";img.alt="مدرب جسمي";document.querySelector("#homePage .home-content").prepend(img)}
-el("style",document.head,".x-coach{display:block;width:230px;max-width:65%;height:auto;margin:0 auto 8px;filter:drop-shadow(0 0 14px rgba(0,245,160,.35))}.x-3d{border-radius:14px}");
+{const wrap=el("div",document.body,'<img src="coach.webp" alt="مدرب جسمي"><span class="x-face"><img alt="" hidden></span>',"x-coach");document.querySelector("#homePage .home-content").prepend(wrap);
+// وش المدرب: أسود، ولو فيه صورة بروفايل تظهر مكانه
+const src=document.getElementById("profileImage"),face=wrap.querySelector(".x-face img");
+const sync=()=>{const v=src.getAttribute("src")||"";face.hidden=!v||v.includes("%23666d77");if(!face.hidden)face.src=v};
+face.onerror=()=>face.hidden=true;new MutationObserver(sync).observe(src,{attributes:true,attributeFilter:["src"]});sync()}
+el("style",document.head,".x-coach{position:relative;width:230px;max-width:65%;margin:0 auto 8px}.x-coach>img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 14px rgba(0,245,160,.35))}.x-face{position:absolute;left:23.4%;top:0;width:52.5%;aspect-ratio:1;border-radius:50%;background:#000;overflow:hidden}.x-face img{width:100%;height:100%;object-fit:cover}.x-face img[hidden]{display:none}.x-3d{border-radius:14px}");
 const kind=n=>/Push|Shoulder Taps/.test(n)?"push":/Mountain|Plank/.test(n)?"climb":/Russian/.test(n)?"twist":/Leg Raises|Flutter|Toe/.test(n)?"legs":/Crunch|Sit-Up/.test(n)?"crunch":/Bridge/.test(n)?"bridge":/Lunge/.test(n)?"lunge":/Squat|Wall|Deadlift|Burpee/.test(n)?"squat":/Calf/.test(n)?"calf":/Jack|Lateral|Circles/.test(n)?"jack":/Raise|Fly|Box/.test(n)?"raise":"run";
 let t=0,wt=1,last="";
 (function loop(){requestAnimationFrame(loop);if(!ex.classList.contains("active"))return;if(!paused)t+=.05;
