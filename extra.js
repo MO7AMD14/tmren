@@ -70,7 +70,7 @@ const apply=()=>{t3.textContent=off?"تشغيل المدرب 3D":"إخفاء ا�
 t3.onclick=()=>{off=!off;save("mbNo3d",off);apply()};apply();
 
 // ===== صفحة الإعدادات الكاملة =====
-el("style",document.head,`#settingsPage .x-box{display:flex;flex-direction:column;gap:12px}#settingsPage .x-box>*{position:static;width:100%;box-sizing:border-box;margin:0}#settingsPage .profile-preview{display:flex;justify-content:center;width:100%;height:auto;margin:0;background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}#settingsPage .profile-preview img{width:110px;height:110px;border-radius:50%;object-fit:cover}#settingsPage h3{margin-top:10px;color:var(--accent)}body.big-text{zoom:1.15}.x-fig{width:72px;height:96px;vertical-align:middle}`);
+el("style",document.head,`#settingsPage .x-box{display:flex;flex-direction:column;gap:12px}#settingsPage .x-box>*{position:static;width:100%;box-sizing:border-box;margin:0}#settingsPage .profile-preview{display:flex;justify-content:center;width:100%;height:auto;margin:0;background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}#settingsPage .profile-preview img{width:110px;height:110px;border-radius:50%;object-fit:cover}#settingsPage h3{margin-top:10px;color:var(--accent)}body.big-text{zoom:1.15}.x-fig{display:block;width:72px;height:96px}.muscle-icon:has(.x-fig),.body-icon:has(.x-fig){width:auto;height:auto;min-width:80px;padding:4px;display:flex;flex-shrink:0;justify-content:center;align-items:center;overflow:hidden;border:1px solid var(--card-border);border-radius:14px}.body-icon:has(.x-fig){width:fit-content;margin-inline:auto}`);
 const sp=page("settingsPage","الإعدادات","homePage"),pb=document.getElementById("profileImageButton");
 [...box.children].filter(c=>!c.matches(".profile-modal-close,.profile-modal-title")).forEach(c=>sp.appendChild(c));
 pb.addEventListener("click",e=>{e.stopImmediatePropagation();modal.hidden=true;showPage("settingsPage")},true);
@@ -102,20 +102,11 @@ const sc=new THREE.Scene(),g=new THREE.Group();sc.add(g,new THREE.HemisphereLigh
 const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8});
 const base=new THREE.Color(0xaab4c4),hot=new THREE.Color(0xff2d3f);
 // نلوّن سطح الجسم نفسه، فالأحمر يطلع على العضلة بالظبط من غير قطع فوقه
-const inside={
-upperChest:(x,y,z,p)=>p==="torso"&&z>.04&&x>.012&&x<.2&&y>1.45&&y<1.55,
-middleChest:(x,y,z,p)=>p==="torso"&&z>.04&&x>.012&&x<.2&&y>1.37&&y<1.45,
-lowerChest:(x,y,z,p)=>p==="torso"&&z>.04&&x>.012&&x<.19&&y>1.29&&y<1.37,
-upperAbs:(x,y,z,p)=>p==="torso"&&z>.05&&x>.01&&x<.1&&y>1.12&&y<1.27,
-lowerAbs:(x,y,z,p)=>p==="torso"&&z>.05&&x>.01&&x<.1&&y>.97&&y<1.11,
-obliques:(x,y,z,p)=>p==="torso"&&z>0&&x>.12&&y>.98&&y<1.24,
-frontShoulder:(x,y,z,p)=>p==="shoulder"&&z>.035,
-sideShoulder:(x,y,z,p)=>p==="shoulder"&&x>.33,
-rearShoulder:(x,y,z,p)=>p==="shoulder"&&z<-.035,
-quads:(x,y,z,p)=>p==="thigh"&&z>.035&&y<.84,
-hamstrings:(x,y,z,p)=>p==="thigh"&&z<-.035&&y<.84,
-innerThigh:(x,y,z,p)=>p==="thigh"&&x<.085,
-calves:(x,y,z,p)=>p==="calf"&&z<-.01&&y>.13&&y<.4};
+// العضو أو الجزء نفسه كله بيتلوّن، من غير أي حاجة فوقه
+const band=(a,b)=>(x,y,z,p)=>p==="torso"&&y>a&&y<b;
+const thigh=(x,y,z,p)=>p==="thigh",sh=(x,y,z,p)=>p==="shoulder";
+const inside={upperChest:band(1.45,1.6),middleChest:band(1.36,1.45),lowerChest:band(1.27,1.36),upperAbs:band(1.12,1.27),lowerAbs:band(.96,1.12),
+obliques:(x,y,z,p)=>p==="torso"&&x>.11&&y<1.25,frontShoulder:sh,sideShoulder:sh,rearShoulder:sh,quads:thigh,hamstrings:thigh,innerThigh:thigh,calves:(x,y,z,p)=>p==="calf"};
 inside.upper=(...a)=>["upperChest","middleChest","lowerChest","upperAbs","lowerAbs","obliques","frontShoulder"].some(k=>inside[k](...a));
 inside.lower=(...a)=>a[3]==="thigh"||a[3]==="calf";
 const add=(geo,x,y,z,part,flat)=>{if(flat)geo.scale(1,1,flat);geo.translate(x,y,z);const P=geo.attributes.position,col=[];for(let i=0;i<P.count;i++){const q=inside[id](Math.abs(P.getX(i)),P.getY(i),P.getZ(i),part)?hot:(part==="torso"&&P.getZ(i)<0&&Math.abs(P.getX(i))<.012&&["rearShoulder","hamstrings","calves"].includes(id))?new THREE.Color(0x3b4352):base;col.push(q.r,q.g,q.b)}geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));g.add(new THREE.Mesh(geo,mat))};
@@ -124,8 +115,7 @@ ball(.14,0,1.82);cyl(.06,.06,.12,0,1.65);cyl(.25,.18,.62,0,1.28,"torso",.65);cyl
 [-1,1].forEach(s=>{cyl(.065,.045,.68,s*.34,1.17);ball(.105,s*.29,1.51,"shoulder");cyl(.115,.075,.48,s*.125,.63,"thigh");ball(.074,s*.125,.39);cyl(.08,.04,.42,s*.125,.19,"calf")});
 if(["rearShoulder","hamstrings","calves"].includes(id))g.rotation.y=Math.PI;
 g.rotation.y+=.25;
-const y=/Chest|Abs|obliques|Shoulder/.test(id)?1.35:/quads|ham|inner|calves/.test(id)?.55:1;
-c.position.set(0,y,y===1?4:2.6);c.lookAt(0,y,0);r.render(sc,c);
+c.position.set(0,.96,4.15);c.lookAt(0,.96,0);r.render(sc,c);
 return cache[id]=`<img class="x-fig" alt="" src="${r.domElement.toDataURL()}">`};
 const list=document.getElementById("musclesContainer");
 const paint=()=>list.querySelectorAll(".muscle-card").forEach(card=>{const id=card.querySelector("input").value,i=card.querySelector(".muscle-icon");if(!i)return;if(id.startsWith("cardio"))i.remove();else i.innerHTML=figure(id)});
