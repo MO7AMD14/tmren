@@ -126,24 +126,53 @@ new MutationObserver(paint).observe(list,{childList:true});
 // ===== المدرب 3D =====
 if(!window.THREE)return;
 const name=document.getElementById("exerciseName"),ex=document.getElementById("exercisePage");
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1.4,.1,100),ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
-ren.setSize(308,220);ren.domElement.className="x-3d";name.parentNode.insertBefore(ren.domElement,name.parentNode.firstChild);
-cam.position.set(2.6,1.6,4.2);cam.lookAt(0,.8,0);
-scene.add(new THREE.HemisphereLight(0xffffff,0x223344,1.1),new THREE.GridHelper(4,8,0x00f5a0,0x223344));
-const skin=new THREE.MeshStandardMaterial({color:0x00f5a0}),dark=new THREE.MeshStandardMaterial({color:0xffffff});
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
+const skin=M(0xc98e66),shirt=M(0x12b886),short=M(0x1f2937),shoe=M(0xf1f5f9),hair=M(0x1b120c),wood=M(0x9a6b3f),metal=M(0x55606e);
+const mesh=(p,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);p.add(o);return o};
+const blk=(p,w,h,d,m,x,y,z)=>mesh(p,new THREE.BoxGeometry(w,h,d),m,x,y,z),orb=(p,r,m,x,y,z)=>mesh(p,new THREE.SphereGeometry(r,20,14),m,x,y,z),tube=(p,a,b,h,m,x,y,z)=>mesh(p,new THREE.CylinderGeometry(a,b,h,20),m,x,y,z);
 const J=(p,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
-const bone=(p,len,r,m)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.8,Math.abs(len),10),m||skin);b.position.y=len/2;p.add(b)};
-const body=J(scene,0,0,0),hip=J(body,0,.95,0),spine=J(hip,0,0,0);bone(spine,.6,.15,dark);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),skin);head.position.y=.78;spine.add(head);
-const limb=(p,x,y,a,b)=>{const s=J(p,x,y,0);bone(s,-a,.07);const e=J(s,0,-a,0);bone(e,-b,.055);return[s,e]};
-const arms=[-1,1].map(s=>limb(spine,s*.22,.55,.33,.32)),legs=[-1,1].map(s=>limb(hip,s*.12,0,.47,.48));
+function person(sc){
+const body=J(sc,0,0,0),hip=J(body,0,.95,0),spine=J(hip,0,0,0);
+tube(spine,.2,.135,.54,shirt,0,.32,0).scale.z=.62;orb(spine,.2,shirt,0,.56,0).scale.set(1,.45,.62);
+tube(spine,.14,.15,.16,short,0,.01,0).scale.z=.7;tube(spine,.05,.06,.12,skin,0,.66,0);
+const head=J(spine,0,.8,0);orb(head,.115,skin).scale.y=1.15;orb(head,.122,hair,0,.035,-.018).scale.set(1,1.05,1);
+[-1,1].forEach(s=>{orb(head,.014,hair,s*.04,.005,.11);orb(head,.028,skin,s*.115,-.01,0)});orb(head,.022,skin,0,-.03,.115);
+const arms=[-1,1].map(s=>{const a=J(spine,s*.235,.55,0);orb(a,.082,shirt);tube(a,.072,.058,.17,shirt,0,-.085,0);tube(a,.054,.042,.18,skin,0,-.24,0);const b=J(a,0,-.33,0);orb(b,.043,skin);tube(b,.045,.028,.3,skin,0,-.15,0);orb(b,.038,skin,0,-.33,0).scale.set(.8,1.2,.6);return[a,b]});
+const legs=[-1,1].map(s=>{const a=J(hip,s*.1,0,0);tube(a,.092,.075,.3,short,0,-.14,0);tube(a,.07,.052,.2,skin,0,-.37,0);const b=J(a,0,-.47,0);orb(b,.053,skin);tube(b,.058,.034,.45,skin,0,-.22,0);blk(b,.11,.07,.22,shoe,0,-.45,.05);return[a,b]});
+return{body,hip,spine,arms,legs}}
+function gym(sc){
+sc.background=new THREE.Color(0x2b3240);sc.add(new THREE.HemisphereLight(0xffffff,0x33291f,.95));const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(2,4,3);sc.add(sun);
+blk(sc,6,.05,6,M(0x3a3f47),0,-.065,0);blk(sc,1.5,.02,2.2,M(0x0f766e),0,-.03,0);
+blk(sc,6,3,.05,M(0x6b7280),0,1.45,-2);blk(sc,.05,3,6,M(0x4b5563),-2.2,1.45,0);
+blk(sc,1.7,1.5,.03,new THREE.MeshStandardMaterial({color:0xbfe3f5,metalness:.4,roughness:.15}),.5,1.25,-1.96);
+[.3,.7].forEach(y=>{blk(sc,1.2,.05,.3,metal,-1.2,y,-1.75);[-.4,0,.4].forEach(x=>{[-.09,.09].forEach(d=>tube(sc,.09,.09,.07,hair,-1.2+x+d,y+.12,-1.75).rotation.z=1.57);tube(sc,.025,.025,.2,metal,-1.2+x,y+.12,-1.75).rotation.z=1.57})})}
+const chair=(sc,z)=>{const g=J(sc,0,0,z);blk(g,.04,.3,.34,wood,-.29,.66,0);[-.13,.13].forEach(d=>blk(g,.04,.4,.05,wood,-.29,.6,d));blk(g,.6,.06,.34,wood,0,.4,0);[-.26,.26].forEach(x=>[-.13,.13].forEach(d=>blk(g,.05,.4,.05,wood,x,.17,d)));return g};
+
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1.4,.1,100),ren=new THREE.WebGLRenderer({antialias:true});
+ren.setSize(308,220);ren.domElement.className="x-3d";name.parentNode.insertBefore(ren.domElement,name.parentNode.firstChild);
+cam.position.set(2.6,1.6,3.6);cam.lookAt(0,.75,0);gym(scene);
+const{body,hip,spine,arms,legs}=person(scene);
+const front=chair(scene,.45),back=chair(scene,-.62),wall=blk(scene,.9,1.5,.1,M(0xb45309),0,.72,-.22);
+
+// ===== المدرب في الصفحة الرئيسية =====
+{const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(32,.8,.1,50),r=new THREE.WebGLRenderer({antialias:true});r.setSize(400,500);gym(sc);
+const p=person(sc),V=(a,b,c)=>new THREE.Vector3(a,b,c).normalize(),down=V(0,-1,0);
+[[V(-.04,-.29,.09),V(.37,.08,.11)],[V(.04,-.3,.09),V(-.37,.02,.15)]].forEach(([u,f],i)=>{const[a,b]=p.arms[i];a.quaternion.setFromUnitVectors(down,u);b.quaternion.setFromUnitVectors(down,f.applyQuaternion(a.quaternion.clone().invert()))});
+p.legs.forEach((l,i)=>l[0].rotation.z=i?.07:-.07);
+c.position.set(.5,1.25,3.5);c.lookAt(0,.95,0);r.render(sc,c);
+const img=el("img",document.body,"","x-coach");img.src=r.domElement.toDataURL();img.alt="المدرب";r.dispose();
+document.querySelector("#homePage .home-content").prepend(img)}
+el("style",document.head,".x-coach{display:block;width:200px;max-width:60%;margin:0 auto 16px;border-radius:18px;border:2px solid #12b886}.x-3d{border-radius:14px}");
 const kind=n=>/Push|Shoulder Taps/.test(n)?"push":/Mountain|Plank/.test(n)?"climb":/Russian/.test(n)?"twist":/Leg Raises|Flutter|Toe/.test(n)?"legs":/Crunch|Sit-Up/.test(n)?"crunch":/Bridge/.test(n)?"bridge":/Lunge/.test(n)?"lunge":/Squat|Wall|Deadlift|Burpee/.test(n)?"squat":/Calf/.test(n)?"calf":/Jack|Lateral|Circles/.test(n)?"jack":/Raise|Fly|Box/.test(n)?"raise":"run";
 let t=0;
 (function loop(){requestAnimationFrame(loop);if(!ex.classList.contains("active"))return;if(!paused)t+=.05;
 const n=name.textContent,k=kind(n),s=(Math.sin(t*1.6)+1)/2,w=Math.sin(t*3);
+front.visible=back.visible=wall.visible=false;
 [hip,spine,body,...arms.flat(),...legs.flat()].forEach(o=>o.rotation.set(0,0,0));body.position.set(0,0,0);hip.position.y=.95;
 const A=(i,x,z,e)=>{arms[i][0].rotation.set(x,0,z||0);arms[i][1].rotation.x=e||0},L=(i,h,kn,z)=>{legs[i][0].rotation.set(h,0,z||0);legs[i][1].rotation.x=kn||0};
-if(k=="squat"){const d=/Wall/.test(n)?1:s;hip.position.y=.95-.4*d;spine.rotation.x=(/Deadlift/.test(n)?1.3:.4)*d;[0,1].forEach(i=>{L(i,-1.3*d,1.9*d,/Sumo|Wide/.test(n)?(i?.3:-.3):0);A(i,-1.4*d)})}
+if(/Incline/.test(n)){front.visible=true;const a=.75+.2*s;body.rotation.x=a;body.position.set(0,0,-.6);[0,1].forEach(i=>A(i,-a+.7*s,0,-1.4*s))}
+else if(/Decline/.test(n)){back.visible=true;const a=1.46+.13*s;body.rotation.x=a;body.position.set(0,.47,-.62);[0,1].forEach(i=>A(i,-a+.7*s,0,-1.4*s))}
+else if(k=="squat"){wall.visible=/Wall/.test(n);const d=/Wall/.test(n)?1:s;hip.position.y=.95-.4*d;spine.rotation.x=(/Deadlift/.test(n)?1.3:.4)*d;[0,1].forEach(i=>{L(i,-1.3*d,1.9*d,/Sumo|Wide/.test(n)?(i?.3:-.3):0);A(i,-1.4*d)})}
 else if(k=="lunge"){hip.position.y=.95-.35*s;L(0,-1.3*s,1.4*s);L(1,.5*s,1.3*s)}
 else if(k=="push"||k=="climb"){body.rotation.x=1.35-(k=="push"?0:.1);body.position.set(0,-.02-(k=="push"?.22*s:0),-.6);hip.position.y=.95;[0,1].forEach(i=>A(i,-1.35+(k=="push"?.7*s:0),0,k=="push"?-1.4*s:0));if(k=="climb"){const c=Math.max(0,w);L(0,-1.6*c,1.6*c);const e=Math.max(0,-w);L(1,-1.6*e,1.6*e)}}
 else if(["crunch","legs","bridge","twist"].includes(k)){hip.position.y=.18;
